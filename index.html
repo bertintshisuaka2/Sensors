@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Industrial sensor workshop</title>
+<meta name="claude:search" content="An interactive training platform for industrial sensors. Wire PNP, NPN, 2-wire and 4-wire sensors to a PLC input on a virtual bench, look up wire colours and M12 pins, browse a searchable sensor catalogue with a photo and a worked application for each type, and run simulators for sorting, level, temperature, encoders and light curtains. It also covers connecting sensors to a PLC and a variable speed drive, with a fault finder. Safety yellow and steel look; also a sensor simulator, wiring trainer or automation course. A spoken trainer guides the learner.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#17181a);--ink:light-dark(#141517,#f1f1ee);--soft:light-dark(#54585c,#b3b6b8);--line:light-dark(#c9cdd0,#3d4144);--panel:light-dark(#eef0f1,#222427);--yel:light-dark(#ffcf0d,#f2c200);--ok:light-dark(#0a7a3b,#4fd287);--bad:light-dark(#c1200f,#ff8a78)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Barlow Semi Condensed",Barlow,sans-serif;line-height:1.08;margin:0 0 .4em;text-wrap:balance}
+h1{font-size:clamp(32px,4.4vw,48px)}h2{font-size:clamp(26px,3vw,34px)}h3{font-size:20px;line-height:1.2}
+p{max-width:68ch;margin:0 0 1em}
+.band{padding:clamp(22px,3vw,44px) max(5vw,16px)}.in{max-width:1240px;margin:auto}
+.y{background:var(--yel);color:#141517}
+.tint{background:var(--panel)}
+nav{background:#141517;position:sticky;top:0;z-index:5}
+nav .in{display:flex;overflow-x:auto;padding:0 max(5vw,16px);max-width:none;scrollbar-width:none}
+nav a{flex:none;color:#f1f1ee;text-decoration:none;font-weight:600;padding:14px 14px 11px;border-bottom:5px solid transparent;min-height:50px}
+nav a:hover{color:#ffcf0d}nav a[aria-current]{border-color:#ffcf0d;color:#ffcf0d}
+main>section{display:none}main>section.on{display:block}
+button,select,input[type=search]{font:500 16px Barlow,system-ui,sans-serif;min-height:44px;border:2px solid #141517;border-radius:5px;background:#fff;color:#141517;padding:6px 14px;max-width:100%}
+button{cursor:pointer}button:hover{background:#e3e6e8}
+button.go,button[aria-pressed=true]{background:#141517;color:#fff}
+button.stop{background:#c1200f;color:#fff}
+:root[data-theme=dark] :is(button.go,button[aria-pressed=true]){outline:0}
+.dk button.go,.dk button[aria-pressed=true]{background:#ffcf0d;color:#141517}
+:focus-visible{outline:3px solid #1f6fe0;outline-offset:2px}
+input[type=range]{width:100%;min-height:44px;accent-color:#141517;margin:0}
+.dk input[type=range]{accent-color:#e0ad00}
+label{font-weight:600;display:block}label output{float:right;font-variant-numeric:tabular-nums}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.plate{background:#e4e8ea;color:#141517;border-radius:8px;overflow-x:auto}
+.plate svg{display:block;width:100%;min-width:600px;height:auto;font:600 15px Barlow,sans-serif}
+.two{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);gap:clamp(18px,2.5vw,36px);align-items:start}
+.half{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(18px,3vw,44px)}
+@media(max-width:860px){.two,.half{grid-template-columns:minmax(0,1fr)}}
+.ctl{display:grid;gap:14px}
+.wire{display:grid;grid-template-columns:92px 1fr;gap:4px 10px;align-items:center}
+.sw{display:inline-block;width:34px;height:12px;border-radius:6px;border:1px solid #14151788;vertical-align:middle;margin-right:8px;flex:none}
+.say{background:#141517;color:#fff;border-radius:8px;padding:14px 18px;min-height:112px}
+.say b{display:block;font:700 22px/1.15 "Barlow Semi Condensed",sans-serif;margin-bottom:4px}
+.say.good b{color:#6fe39d}.say.bad b{color:#ff9d8d}
+.say p{margin:0}
+.fig{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px 20px;margin:14px 0}
+.fig div{border-top:3px solid currentColor;padding-top:6px;font-size:14px;line-height:1.3}
+.fig b{display:block;font:700 28px/1.1 "Barlow Semi Condensed",sans-serif;font-variant-numeric:tabular-nums}
+table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:10px 12px 10px 0;border-bottom:1px solid var(--line);vertical-align:top}th{font-weight:600;color:var(--soft)}
+pre,.scroll{overflow-x:auto}code,pre{font:14px/1.5 ui-monospace,Menlo,Consolas,monospace}
+pre{background:#141517;color:#f1f1ee;padding:16px;border-radius:8px;margin:8px 0 0}
+details{border-bottom:1px solid var(--line)}summary{cursor:pointer;font-weight:600;padding:13px 0;min-height:48px;font-size:17px}details>:last-child{margin-bottom:18px}
+li{margin-bottom:.45em;max-width:68ch}ul,ol{padding-left:1.3em;margin:0 0 1em}
+.cat{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,350px),1fr));gap:34px 36px}
+.cat article{border-top:4px solid var(--ink);padding-top:12px}
+.cat dl{margin:0;display:grid;grid-template-columns:84px 1fr;gap:5px 10px;font-size:15px}
+dt{color:var(--soft);font-weight:600}dd{margin:0}
+.cat p{margin-bottom:.7em}
+.cat figure{margin:0 0 14px}.cat img{display:block;width:100%;height:auto;aspect-ratio:3/2;object-fit:contain;border-radius:6px;background:#fff}.nophoto{aspect-ratio:3/2;display:grid;place-items:center;border-radius:6px;background:var(--panel);color:var(--soft)}figcaption{font-size:13px;line-height:1.35;color:var(--soft);margin-top:6px}
+.app{background:var(--panel);border-radius:6px;padding:12px 14px;margin-top:14px;font-size:15px}.app h4{margin:0 0 4px;font:600 18px/1.2 "Barlow Semi Condensed",Barlow,sans-serif}.app p{margin:0}
+.soft{color:var(--soft)}.note{font-size:14px;color:var(--soft)}
+a{color:inherit}
+.chain{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;margin-top:18px}
+@media(max-width:860px){.chain{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.fig .note{grid-column:1/-1;margin:0}.swipe{display:none}@media(max-width:600px){.plate #wsvg{min-width:0}.plate svg{min-width:540px}.swipe{display:block;font-size:14px;margin:6px 0 0}}
+.lamp{display:flex;gap:9px;align-items:center;padding:5px 0;font-size:15px;line-height:1.25}
+.lamp i{width:15px;height:15px;border-radius:50%;background:#8b9094;border:2px solid #14151766;flex:none}.lamp.on i{background:#13b45a}
+.rung{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line);font-size:14px}
+.rung span{border:2px solid var(--line);border-radius:4px;padding:3px 8px}.rung .on{border-color:var(--ok);color:var(--ok);font-weight:600}
+.rung em{font-style:normal;margin-left:auto;border:2px solid var(--line);border-radius:14px;padding:3px 12px}
+.chk{display:flex;gap:12px;font-weight:400;padding:8px 0;align-items:flex-start;max-width:68ch}.chk input{width:22px;height:22px;flex:none;accent-color:#141517}
+.warn{background:#c1200f;color:#fff}.warn a{color:#fff}
+@media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7.5em}.stack td::before{content:attr(data-l);float:inline-start;width:7em;margin-inline-start:-7.5em;color:var(--soft)}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head><body>
+<nav aria-label="Sections"><div class="in" id="nav"></div></nav>
+<main>
+
+<section id="v-bench">
+<div class="band y"><div class="in">
+<h1>Wire the sensor, move the target, read the PLC input</h1>
+<div class="two">
+ <div><div class="plate"><svg id="bsvg" viewBox="0 0 720 420" role="img" aria-label="Sensor wired to a PLC input card"></svg></div><p class="swipe">Swipe the picture sideways to see all of it.</p>
+  <div class="fig" id="bfig"></div></div>
+ <div class="ctl">
+  <div class="say" id="bsay" aria-live="polite"></div>
+  <div><label for="btype">Sensor</label><select id="btype" style="width:100%"><option value="pnp">PNP, 3 wires</option><option value="npn">NPN, 3 wires</option><option value="pnp4">PNP, 4 wires (NO and NC)</option><option value="two">2 wires DC</option></select></div>
+  <div class="row" id="bfn"></div>
+  <div><label for="bcom">PLC input common (1M) goes to</label><select id="bcom" style="width:100%"><option value="0">0 V: sinking input, for PNP</option><option value="24">+24 V: sourcing input, for NPN</option></select></div>
+  <div><label for="bdist">Steel target distance <output id="bdo"></output></label><input type="range" id="bdist" min="1" max="16" step=".5"></div>
+  <div class="ctl" id="bwires" style="gap:8px"></div>
+  <div class="row"><button class="go" id="bfix">Wire it correctly</button><button id="bfault">Give me a fault to find</button></div>
+ </div>
+</div></div></div>
+<div class="band"><div class="in">
+<h2>PNP switches the plus, NPN switches the minus</h2>
+<div class="half">
+<div><h3>PNP (sourcing output)</h3><p>When the sensor is active, its transistor connects the black wire to +24 V. Current flows out of the sensor, through the PLC input, to 0 V. The PLC input must be a sinking input, so its common goes to 0 V. This is the usual choice in Europe and North America.</p><p>Measure black against 0 V: about 22 to 24 V when active, near 0 V when not.</p></div>
+<div><h3>NPN (sinking output)</h3><p>When the sensor is active, its transistor connects the black wire to 0 V. Current flows from +24 V, through the PLC input, into the sensor. The PLC input must be a sourcing input, so its common goes to +24 V. You meet it mostly on Asian machines.</p><p>Measure black against 0 V: about 0 to 2 V when active, near 24 V when not.</p></div>
+<div><h3>NO and NC are a separate choice</h3><p>NO (normally open) gives a signal when a target is present. NC (normally closed) gives a signal when there is no target. Either can be PNP or NPN. Use NC when a broken wire must look like a detection, for example end-of-travel or overfill.</p></div>
+<div><h3>If the types do not match</h3><p>A PNP sensor on a sourcing input, or an NPN sensor on a sinking input, never turns the input on. Change the input common if the card allows it (all inputs in that group change together), change the sensor, or put an interface relay between them.</p></div>
+</div>
+<p class="note">On the bench: click a wire, then a terminal, or use the buttons. The input model uses 6 kΩ, on at 15 V and off at 5 V, close to a 24 V DC input on a small PLC.</p>
+</div></div>
+</section>
+
+<section id="v-sensors">
+<div class="band y"><div class="in"><h1>Every common industrial sensor, and when to use it</h1>
+<div class="row"><input type="search" id="q" placeholder="Search: tank, metal, speed…" aria-label="Search sensors" style="flex:1 1 240px"><span class="row" id="cf"></span></div></div></div>
+<div class="band"><div class="in"><p class="note" id="cn"></p><div class="cat" id="cat"></div></div></div>
+</section>
+
+<section id="v-wire-colours">
+<div class="band y"><div class="in"><h1>What each wire colour means</h1>
+<div class="two"><div class="plate"><svg id="wsvg" viewBox="0 0 720 350" role="img" aria-label="Sensor cable with each wire colour, pin and function"></svg></div>
+<div class="ctl"><div><label for="wdev">Device</label><select id="wdev" style="width:100%"></select></div><div class="say" id="wsay"></div></div></div></div></div>
+<div class="band warn"><div class="in"><h2>The same colour means something else in a mains cable</h2><p style="margin:0">In a 24 V sensor cable, brown is +24 V and blue is 0 V. In an IEC mains cable, brown is live and blue is neutral. In North American mains wiring, black is hot and white is neutral. Never identify a wire by colour alone: isolate, check the drawing, and measure.</p></div></div>
+<div class="band"><div class="in"><h2>Thermocouple cable colours</h2><p>The positive and negative legs are different metals, so extension cable must be the same type. In the ANSI code the red wire is negative, which catches many people out.</p>
+<table class="stack"><thead><tr><th>Type</th><th>IEC plus</th><th>IEC minus</th><th>ANSI plus</th><th>ANSI minus</th></tr></thead><tbody id="tc"></tbody></table></div></div>
+<div class="band tint"><div class="in half">
+<div><h2>8-core cables follow a number order</h2><p>Encoders, safety devices and smart sensors often use an 8-pin M12 cordset. The colours below are the common cordset order. The function of each pin is set by the device, so read its label.</p><div id="w8"></div></div>
+<div><h2>Colours inside the cabinet</h2><p>IEC 60204-1 recommends these colours for single conductors in machine panels. North American panels under NFPA 79 differ in places.</p>
+<div id="wc"></div></div></div></div>
+</section>
+
+<section id="v-simulators">
+<div class="band y"><div class="in"><h1>See each sensor do its job</h1><div class="row" id="stabs"></div></div></div>
+<div class="band"><div class="in dk"><h2 id="st"></h2><p id="sd"></p>
+<div class="two"><div><div class="plate"><svg id="ssvg" viewBox="0 0 720 330" role="img" aria-label="Simulator"></svg></div><p class="swipe">Swipe the picture sideways to see all of it.</p><div class="fig" id="sfig"></div></div>
+<div class="ctl"><div class="say" id="ssay"></div><div class="ctl" id="sctl"></div></div></div></div></div>
+</section>
+
+<section id="v-plc-drive">
+<div class="band y"><div class="in"><h1>From sensor to PLC to drive to motor</h1>
+<div class="two"><div><div class="plate"><svg id="msvg" viewBox="0 0 720 330" role="img" aria-label="Conveyor driven by a variable speed drive"></svg></div><p class="swipe">Swipe the picture sideways to see all of it.</p>
+<div class="chain" id="mchain"></div></div>
+<div class="ctl"><div class="say" id="msay"></div>
+<div class="row"><button class="go" id="mstart">Start</button><button id="mstop">Stop</button><button class="stop" id="mes" aria-pressed="false">Emergency stop</button><button id="mreset">Reset</button></div>
+<div><label for="mramp">Drive ramp time, 0 to 50 Hz <output id="mro"></output></label><input type="range" id="mramp" min=".5" max="4" step=".1"></div>
+<div><label for="mfault">Put in a fault</label><select id="mfault" style="width:100%"><option value="">No fault</option><option value="s2">Slow-down sensor S2: wire cut</option><option value="s3">Stop sensor S3: wire cut</option><option value="npn">Stop sensor S3: NPN fitted on a sinking input</option><option value="ref">Drive speed set to 0 Hz (no reference)</option></select></div>
+</div></div></div></div>
+<div class="band"><div class="in half"><div><h2>What the PLC is solving</h2><p>Green contacts are passing power in the simulation above.</p><div id="lad"></div></div>
+<div><h2>How the machine works</h2><ul><li>S1 confirms a part at the infeed. S2 tells the drive to change from 50 Hz to 15 Hz. S3 stops the conveyor.</li><li>The slow zone makes the stop repeatable. Raise the ramp time and watch the part overshoot.</li><li>The PLC starts a 7 second timer with each move. If S3 never arrives, it stops the drive and gives an alarm. This is how you catch a broken wire on an NO sensor.</li><li>The emergency stop acts on the drive's Safe Torque Off through a safety relay, not through the PLC program.</li></ul></div></div></div>
+<div class="band tint dk"><div class="in"><h2>Connection list for your parts</h2><p>Pick the drive and signals. The PLC side uses Siemens S7-1200 names; its transistor outputs are PNP.</p>
+<div class="row" style="align-items:end;margin-bottom:14px"><div><label for="cdrv">Drive</label><select id="cdrv"><option value="pf">Allen-Bradley PowerFlex 525</option><option value="g">SINAMICS G120, CU240E-2</option></select></div><div><label for="cspd">Speed from</label><select id="cspd"><option value="ma">4 to 20 mA</option><option value="v">0 to 10 V</option><option value="net">Network</option></select></div><div><label for="csen">Sensors</label><select id="csen"><option value="pnp">PNP</option><option value="npn">NPN</option></select></div></div>
+<table class="stack"><thead><tr><th>Signal</th><th>From</th><th>To</th><th>Remember</th></tr></thead><tbody id="ctab"></tbody></table></div></div>
+<div class="band"><div class="in half">
+<div><h2>PLC inputs</h2><ul><li><b>Digital sensor.</b> Brown to +24 V, blue to 0 V, black to the input. Tie the input group's common to 0 V for PNP or +24 V for NPN.</li><li><b>One reference.</b> If the sensor and the PLC use different power supplies, join their 0 V terminals, or the input has no return path.</li><li><b>Analog, 2-wire 4 to 20 mA.</b> +24 V to the transmitter plus; transmitter minus to the analog input plus; analog input minus to 0 V. It is one series loop.</li><li><b>Analog, 3-wire.</b> Power the sensor on brown and blue; the signal wire goes to the analog input plus, 0 V to the minus.</li><li><b>S7-1200 detail.</b> The analog inputs built into the CPU 1214C read 0 to 10 V only. For 4 to 20 mA, add an analog module or signal board.</li><li><b>Encoder.</b> Use high-speed counter inputs and lower the input filter. A normal input misses pulses.</li></ul></div>
+<div><h2>Drive connections</h2><ul><li><b>Watch the words.</b> On a PowerFlex 525 the jumper position SRC is for PNP signals (on at 18 to 24 V) and SNK is for NPN (on at 0 to 6 V). PLC manuals call the PNP version a sinking input.</li><li><b>Sensor straight into the drive.</b> This works for a fast stop without the PLC. Stay inside the drive's 24 V supply: 100 mA on the PowerFlex 525.</li><li><b>Motor temperature.</b> A PTC or KTY/Pt1000 in the windings goes to the drive's motor temperature terminals. On the CU240E-2 those are 14 and 15.</li><li><b>Closed-loop speed.</b> The motor encoder goes to the drive's encoder interface. HTL (10 to 30 V) and TTL (5 V) are not interchangeable.</li><li><b>Cables.</b> Keep sensor and encoder cables at least 200 mm from motor cable, and cross at 90°. The motor cable is shielded, with a full-circle clamp at both ends.</li><li><b>Signal shields.</b> Makers disagree. SEW asks for both ends; guidance for the PowerFlex 525 says the source end only. Follow the manual of the drive you have.</li></ul></div></div></div>
+<div class="band y"><div class="in half"><div><h2>Commissioning order</h2><div id="chk"></div></div>
+<div><h2>Program to start from</h2><p>Structured Text, generic IEC 61131-3. Test it with the motor uncoupled.</p><button id="copy">Copy code</button><pre id="code">(* Conveyor: fast, slow, stop in position *)
+Run := (Start OR Run) AND Stop_NC
+       AND Safety_OK AND NOT Fault;
+
+(* S3 = in position; a new part at S1 clears it *)
+IF S3_Stop THEN In_Position := TRUE;
+ELSIF S1_Part THEN In_Position := FALSE; END_IF;
+
+(* S2 is a short signal, so remember it *)
+IF NOT Run OR In_Position THEN Slow := FALSE;
+ELSIF S2_Slow THEN Slow := TRUE; END_IF;
+
+Drive_Run  := Run AND NOT In_Position;
+Drive_Slow := Slow;
+
+(* S3 not reached in time: jam or broken wire *)
+MoveTimer(IN := Drive_Run, PT := T#7s);
+IF MoveTimer.Q OR Drive_Fault THEN
+  Fault := TRUE; END_IF;
+IF Reset AND NOT Drive_Fault THEN
+  Fault := FALSE; END_IF;
+
+(* 4-20 mA level, S7 raw 0..27648 = 0..100 % *)
+Level := INT_TO_REAL(Raw) / 27648.0 * 100.0;
+Wire_Break := Raw &lt; -691;   (* below 3.6 mA *)</pre></div></div></div>
+</section>
+
+<section id="v-fault-finding">
+<div class="band y"><div class="in"><h1>Find the fault with a meter</h1><p style="margin:0">Work in this order: supply at the sensor, sensor LED, voltage on the output wire, PLC input lamp, bit in the program. The first step that is wrong is where the fault is.</p></div></div>
+<div class="band"><div class="in half" id="ff"></div></div>
+<div class="band tint"><div class="in"><h2>Words you will meet on datasheets</h2><div class="cat" id="glo"></div></div></div>
+<div class="band"><div class="in"><h2>Sources and limits</h2><p>Values for ranges in the catalogue are typical; the datasheet of your sensor always wins. Simulators are simplified teaching models. Safety distances and safety circuits on a real machine need a risk assessment by a competent person.</p><ul id="src"></ul></div></div>
+</section>
+</main>
+<script src="applications.js"></script><script src="photos.js"></script>
+<script src="app.js"></script>
+<script src="trainer-lessons.js"></script><script src="trainer.js"></script>
+</body></html>
